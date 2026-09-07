@@ -18,10 +18,6 @@ import type {
 
 export const runtime = 'edge';
 
-// -----------------------------------------------------------------------------
-// Config
-// -----------------------------------------------------------------------------
-
 const FETCH_TIMEOUT_MS = 8000;
 const MAX_HTML_BYTES = 1_500_000;
 const CONTACT_PAGE_PATHS = ['/contact', '/contact-us', '/contacts', '/about', '/about-us'];
@@ -42,10 +38,6 @@ const BLOCKED_HOST_FRAGMENTS = [
 
 const LOW_VALUE_EMAIL_PREFIXES = ['noreply', 'no-reply', 'donotreply', 'privacy', 'legal'];
 
-// -----------------------------------------------------------------------------
-// Env bindings
-// -----------------------------------------------------------------------------
-
 interface Env {
   SUPABASE_URL: string;
   SUPABASE_SERVICE_ROLE_KEY: string;
@@ -61,10 +53,6 @@ function getEnv(): Env {
 
   return { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY };
 }
-
-// -----------------------------------------------------------------------------
-// Fetch helper with timeout
-// -----------------------------------------------------------------------------
 
 async function fetchWithTimeout(url: string, timeoutMs: number): Promise<Response> {
   const controller = new AbortController();
@@ -104,10 +92,6 @@ async function readBodyCapped(res: Response, maxBytes: number): Promise<string> 
   }
   return html;
 }
-
-// -----------------------------------------------------------------------------
-// HTML metadata extraction
-// -----------------------------------------------------------------------------
 
 function matchTag(html: string, regex: RegExp): string | null {
   const m = html.match(regex);
@@ -152,10 +136,6 @@ function extractOpenGraph(html: string) {
   };
 }
 
-// -----------------------------------------------------------------------------
-// Email extraction
-// -----------------------------------------------------------------------------
-
 const EMAIL_REGEX = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
 const MAILTO_REGEX = /mailto:([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/gi;
 
@@ -188,10 +168,6 @@ function pickBestEmail(emails: string[]): string | null {
   return emails[0];
 }
 
-// -----------------------------------------------------------------------------
-// Phone extraction
-// -----------------------------------------------------------------------------
-
 const PHONE_REGEX = /(?:\+?\d{1,3}[\s.-]?)?\(?\d{2,4}\)?[\s.-]?\d{3}[\s.-]?\d{2,4}[\s.-]?\d{0,4}/g;
 
 function extractPhone(html: string): string | null {
@@ -202,10 +178,6 @@ function extractPhone(html: string): string | null {
     .filter((c) => c.replace(/\D/g, '').length >= 7 && c.replace(/\D/g, '').length <= 15);
   return plausible[0] ?? null;
 }
-
-// -----------------------------------------------------------------------------
-// Domain / filtering helpers
-// -----------------------------------------------------------------------------
 
 function getDomain(url: string): string {
   return new URL(url).hostname.replace(/^www\./, '');
@@ -229,10 +201,6 @@ function guessCompanyName(title: string | null, ogTitle: string | null, domain: 
     .replace(/[-_]/g, ' ')
     .replace(/\b\w/g, (c) => c.toUpperCase());
 }
-
-// -----------------------------------------------------------------------------
-// Core parse routine
-// -----------------------------------------------------------------------------
 
 async function parseSite(targetUrl: string): Promise<ParsedLeadMetadata> {
   const domain = getDomain(targetUrl);
@@ -283,14 +251,7 @@ async function parseSite(targetUrl: string): Promise<ParsedLeadMetadata> {
   };
 }
 
-// -----------------------------------------------------------------------------
-// Route handler
-// -----------------------------------------------------------------------------
-
 export async function POST(request: NextRequest): Promise<NextResponse<ParseLeadResponse>> {
-  // TODO: wire in the same auth check used by other authenticated routes
-  // (see middleware.ts) — reject with 401 if no valid session.
-
   let body: ParseLeadRequest;
   try {
     body = await request.json();

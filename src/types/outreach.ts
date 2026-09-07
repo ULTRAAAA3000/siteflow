@@ -45,7 +45,7 @@ export interface OutreachKeyword {
   updated_at: string;
 }
 
-export type OutreachKeywordInsert = Pick
+export type OutreachKeywordInsert = Pick<
   OutreachKeyword,
   'niche' | 'location' | 'search_query'
 > &
@@ -89,11 +89,11 @@ export interface OutreachLead {
 }
 
 export type OutreachLeadInsert = Pick<OutreachLead, 'domain' | 'source_url'> &
-  Partial
+  Partial<
     Omit<OutreachLead, 'id' | 'domain' | 'source_url' | 'created_at' | 'updated_at'>
   >;
 
-export type OutreachLeadUpdate = Partial
+export type OutreachLeadUpdate = Partial<
   Omit<OutreachLead, 'id' | 'created_at' | 'updated_at'>
 >;
 

@@ -6,10 +6,6 @@
 
 import type { OutreachLead, OutreachTemplate, TemplatePlaceholders } from '@/src/types/outreach';
 
-// -----------------------------------------------------------------------------
-// Template rendering
-// -----------------------------------------------------------------------------
-
 export function renderTemplate(
   template: string,
   placeholders: Partial<TemplatePlaceholders>
@@ -42,10 +38,6 @@ export function buildPlaceholders({
     sender_name: senderName ?? 'Qorax Team',
   };
 }
-
-// -----------------------------------------------------------------------------
-// mailto: URL builder
-// -----------------------------------------------------------------------------
 
 export interface BuildMailtoOptions {
   to: string;
